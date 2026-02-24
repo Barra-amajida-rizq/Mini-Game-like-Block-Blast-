@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Block Blast Ceria</title>
+    <style>
+        :root {
+            --bg-color: #FFF9E6;
+            --grid-bg: #EDE7D1;
+            --primary-font: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --accent-color: #FF6F61;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            font-family: var(--primary-font);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        .header {
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #5D534A;
+            margin: 0;
+            text-shadow: 2px 2px 0px white;
+        }
+
+        .score-container {
+            font-size: 20px;
+            background: white;
+            padding: 5px 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 0 #D1C7AC;
+            color: #FF6F61;
+            font-weight: bold;
+            display: inline-block;
+            margin-top: 5px;
+        }
+
+        /* Grid Game */
+        #game-board {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            gap: 4px;
+            background-color: var(--grid-bg);
+            padding: 8px;
+            border-radius: 12px;
+            width: 320px;
+            height: 320px;
+            box-shadow: 0 8px 0 #D1C7AC;
+        }
+
+        .cell {
+            background-color: #F7F3E3;
+            border-radius: 4px;
+            position: relative;
+        }
+
+        .cell.filled {
+            box-shadow: inset 0 -4px rgba(0,0,0,0.1);
+        }
+
+        /* Piece Container */
+        #pieces-container {
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            max-width: 360px;
+            height: 120px;
+        }
+
+        .piece-preview {
+            width: 100px;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: grab;
+            transition: transform 0.2s;
+        }
+
+        .piece-grid {
+            display: grid;
+            gap: 2px;
+        }
+
+        .block {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            box-shadow: inset 0 -3px rgba(0,0,0,0.15);
+        }
+
+        /* Dragging styles */
+        .dragging {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1000;
+            transform: scale(1.2) translateY(-40px);
+            opacity: 0.9;
+        }
+
+        /* Colors for blocks */
+        .color-1 { background-color: #FFADAD; }
+        .color-2 { background-color: #FFD6A5; }
+        .color-3 { background-color: #FDFFB6; }
+        .color-4 { background-color: #CAFFBF; }
+        .color-5 { background-color: #9BF6FF; }
+        .color-6 { background-color: #A0C4FF; }
+        .color-7 { background-color: #BDB2FF; }
+
+        #message-box {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+            display: none;
+            z-index: 2000;
+        }
+
+        .btn-restart {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .pop {
+            animation: popAnim 0.3s ease-out;
+        }
+
+        @keyframes popAnim {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1 class="title">Blok Ceria ✨</h1>
+        <div class="score-container">Skor: <span id="score">0</span></div>
+    </div>
+
+    <div id="game-board"></div>
+
+    <div id="pieces-container"></div>
+
+    <div id="message-box">
+        <h2 id="msg-title">Permainan Selesai!</h2>
+        <p>Skor kamu: <span id="final-score">0</span></p>
+        <button class="btn-restart" onclick="resetGame()">Main Lagi 🔄</button>
+    </div>
+
+    <script>
+        const GRID_SIZE = 8;
+        const boardElement = document.getElementById('game-board');
+        const piecesContainer = document.getElementById('pieces-container');
+        const scoreElement = document.getElementById('score');
+        const msgBox = document.getElementById('message-box');
+        const finalScoreElement = document.getElementById('final-score');
+
+        let score = 0;
+        let boardState = Array(GRID_SIZE).fill().map(() => Array(GRID_SIZE).fill(0));
+        let activePiece = null;
+        let currentPieces = [];
+
+        // Definisi bentuk blok (tetromino-style)
+        const PIECE_TYPES = [
+            { shape: [[1, 1], [1, 1]], color: 1 }, // Kotak 2x2
+            { shape: [[1, 1, 1]], color: 2 },      // Baris 3
+            { shape: [[1], [1], [1]], color: 3 },  // Kolom 3
+            { shape: [[1, 0], [1, 0], [1, 1]], color: 4 }, // L
+            { shape: [[1, 1, 1, 1]], color: 5 },   // Baris 4
+            { shape: [[1, 1], [0, 1]], color: 6 }, // Tikungan
+            { shape: [[1]], color: 7 }             // Titik tunggal
+        ];
+
+        // Inisialisasi Papan
+        function createBoard() {
+            boardElement.innerHTML = '';
+            for (let r = 0; r < GRID_SIZE; r++) {
+                for (let c = 0; c < GRID_SIZE; c++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.row = r;
+                    cell.dataset.col = c;
+                    boardElement.appendChild(cell);
+                }
+            }
+        }
+
+        // Munculkan 3 pilihan blok baru
+        function spawnPieces() {
+            piecesContainer.innerHTML = '';
+            currentPieces = [];
+            for (let i = 0; i < 3; i++) {
+                const type = PIECE_TYPES[Math.floor(Math.random() * PIECE_TYPES.length)];
+                const pieceObj = { ...type, id: i };
+                currentPieces.push(pieceObj);
+                renderPiecePreview(pieceObj);
+            }
+        }
+
+        function renderPiecePreview(piece) {
+            const preview = document.createElement('div');
+            preview.className = 'piece-preview';
+            preview.dataset.id = piece.id;
+
+            const grid = document.createElement('div');
+            grid.className = 'piece-grid';
+            grid.style.gridTemplateColumns = `repeat(${piece.shape[0].length}, 20px)`;
+
+            piece.shape.forEach(row => {
+                row.forEach(val => {
+                    const block = document.createElement('div');
+                    if (val) {
+                        block.className = `block color-${piece.color}`;
+                    } else {
+                        block.style.visibility = 'hidden';
+                    }
+                    grid.appendChild(block);
+                });
+            });
+
+            preview.appendChild(grid);
+            piecesContainer.appendChild(preview);
+
+            // Event Listeners untuk Touch & Mouse
+            preview.addEventListener('mousedown', startDrag);
+            preview.addEventListener('touchstart', startDrag, { passive: false });
+        }
+
+        let dragElement = null;
+        let dragOffset = { x: 0, y: 0 };
+        let draggedPieceData = null;
+
+        function startDrag(e) {
+            e.preventDefault();
+            const clientX = e.type === 'touchstart' ? e.touches[0].clientX : e.clientX;
+            const clientY = e.type === 'touchstart' ? e.touches[0].clientY : e.clientY;
+
+            const preview = e.currentTarget;
+            draggedPieceData = currentPieces.find(p => p.id == preview.dataset.id);
+            
+            dragElement = preview.cloneNode(true);
+            dragElement.classList.add('dragging');
+            
+            // Perbesar ukuran saat di-drag agar terlihat jelas oleh jempol anak-anak
+            const grid = dragElement.querySelector('.piece-grid');
+            grid.style.gridTemplateColumns = `repeat(${draggedPieceData.shape[0].length}, 35px)`;
+            dragElement.querySelectorAll('.block').forEach(b => {
+                b.style.width = '35px';
+                b.style.height = '35px';
+            });
+
+            document.body.appendChild(dragElement);
+            
+            moveDrag(clientX, clientY);
+
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('touchmove', onMove, { passive: false });
+            window.addEventListener('mouseup', endDrag);
+            window.addEventListener('touchend', endDrag);
+        }
+
+        function onMove(e) {
+            const clientX = e.type === 'touchmove' ? e.touches[0].clientX : e.clientX;
+            const clientY = e.type === 'touchmove' ? e.touches[0].clientY : e.clientY;
+            moveDrag(clientX, clientY);
+        }
+
+        function moveDrag(x, y) {
+            if (dragElement) {
+                dragElement.style.left = (x - 60) + 'px';
+                dragElement.style.top = (y - 80) + 'px';
+            }
+        }
+
+        function endDrag(e) {
+            const clientX = e.type === 'touchend' ? e.changedTouches[0].clientX : e.clientX;
+            const clientY = e.type === 'touchend' ? e.changedTouches[0].clientY : e.clientY;
+
+            window.removeEventListener('mousemove', onMove);
+            window.removeEventListener('touchmove', onMove);
+            window.removeEventListener('mouseup', endDrag);
+            window.removeEventListener('touchend', endDrag);
+
+            if (!dragElement) return;
+
+            // Cari koordinat grid di bawah kursor
+            const boardRect = boardElement.getBoundingClientRect();
+            const cellWidth = boardRect.width / GRID_SIZE;
+            const cellHeight = boardRect.height / GRID_SIZE;
+
+            const relativeX = clientX - boardRect.left;
+            const relativeY = clientY - boardRect.top - 60; // Offset visual drag
+
+            const col = Math.floor(relativeX / cellWidth);
+            const row = Math.floor(relativeY / cellHeight);
+
+            if (canPlace(draggedPieceData.shape, row, col)) {
+                placePiece(draggedPieceData, row, col);
+                // Hapus preview asli
+                const original = piecesContainer.querySelector(`[data-id="${draggedPieceData.id}"]`);
+                if (original) original.style.visibility = 'hidden';
+                original.dataset.used = "true";
+
+                checkLines();
+                
+                // Jika semua 3 blok habis, spawn lagi
+                const usedOnes = piecesContainer.querySelectorAll('[data-used="true"]');
+                if (usedOnes.length === 3) {
+                    spawnPieces();
+                }
+
+                if (isGameOver()) {
+                    showGameOver();
+                }
+            }
+
+            document.body.removeChild(dragElement);
+            dragElement = null;
+        }
+
+        function canPlace(shape, startRow, startCol) {
+            for (let r = 0; r < shape.length; r++) {
+                for (let c = 0; c < shape[r].length; c++) {
+                    if (shape[r][c]) {
+                        const targetR = startRow + r;
+                        const targetC = startCol + c;
+                        if (targetR < 0 || targetR >= GRID_SIZE || targetC < 0 || targetC >= GRID_SIZE) return false;
+                        if (boardState[targetR][targetC] !== 0) return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        function placePiece(piece, startRow, startCol) {
+            for (let r = 0; r < piece.shape.length; r++) {
+                for (let c = 0; c < piece.shape[r].length; c++) {
+                    if (piece.shape[r][c]) {
+                        boardState[startRow + r][startCol + c] = piece.color;
+                        const cell = boardElement.querySelector(`[data-row="${startRow+r}"][data-col="${startCol+c}"]`);
+                        cell.classList.add('filled', `color-${piece.color}`);
+                    }
+                }
+            }
+            score += 10;
+            updateScore();
+        }
+
+        function checkLines() {
+            let rowsToClear = [];
+            let colsToClear = [];
+
+            // Cek Baris
+            for (let r = 0; r < GRID_SIZE; r++) {
+                if (boardState[r].every(cell => cell !== 0)) rowsToClear.push(r);
+            }
+
+            // Cek Kolom
+            for (let c = 0; c < GRID_SIZE; c++) {
+                let colFull = true;
+                for (let r = 0; r < GRID_SIZE; r++) {
+                    if (boardState[r][c] === 0) {
+                        colFull = false;
+                        break;
+                    }
+                }
+                if (colFull) colsToClear.push(c);
+            }
+
+            // Hapus baris & kolom secara bersamaan
+            const cellsToAnimate = [];
+
+            rowsToClear.forEach(r => {
+                for (let c = 0; c < GRID_SIZE; c++) {
+                    cellsToAnimate.push({r, c});
+                    boardState[r][c] = 0;
+                }
+            });
+
+            colsToClear.forEach(c => {
+                for (let r = 0; r < GRID_SIZE; r++) {
+                    cellsToAnimate.push({r, c});
+                    boardState[r][c] = 0;
+                }
+            });
+
+            if (cellsToAnimate.length > 0) {
+                cellsToAnimate.forEach(coord => {
+                    const cell = boardElement.querySelector(`[data-row="${coord.r}"][data-col="${coord.c}"]`);
+                    cell.classList.add('pop');
+                    setTimeout(() => {
+                        cell.className = 'cell';
+                        cell.classList.remove('pop');
+                    }, 300);
+                });
+                score += (rowsToClear.length + colsToClear.length) * 100;
+                updateScore();
+            }
+        }
+
+        function updateScore() {
+            scoreElement.innerText = score;
+        }
+
+        function isGameOver() {
+            // Cek apakah ada satupun potongan yang masih tersedia bisa ditaruh di suatu tempat
+            const unusedPreviews = Array.from(piecesContainer.children).filter(child => child.dataset.used !== "true");
+            if (unusedPreviews.length === 0) return false;
+
+            for (let preview of unusedPreviews) {
+                const piece = currentPieces.find(p => p.id == preview.dataset.id);
+                for (let r = 0; r < GRID_SIZE; r++) {
+                    for (let c = 0; c < GRID_SIZE; c++) {
+                        if (canPlace(piece.shape, r, c)) return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        function showGameOver() {
+            finalScoreElement.innerText = score;
+            msgBox.style.display = 'block';
+        }
+
+        function resetGame() {
+            score = 0;
+            updateScore();
+            boardState = Array(GRID_SIZE).fill().map(() => Array(GRID_SIZE).fill(0));
+            msgBox.style.display = 'none';
+            createBoard();
+            spawnPieces();
+        }
+
+        // Jalankan Game
+        createBoard();
+        spawnPieces();
+
+    </script>
+</body>
+</html>
