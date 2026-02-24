@@ -1,42 +1,55 @@
-Struktur Folder Proyek GitHub
-Untuk mengunggah proyek ini ke GitHub, saya sarankan menggunakan struktur berikut agar terlihat rapi dan profesional:
+# 🧩 Block Blast Ceria
+
+Block Blast Ceria adalah sebuah game puzzle blok berbasis web yang dirancang khusus untuk anak-anak. Game ini menggabungkan mekanisme populer "Block Blast" dengan estetika visual yang lembut, kontrol yang intuitif, dan elemen edukatif untuk melatih logika spasial anak.
+
+## ✨ Fitur Utama
+
+-Antarmuka Ramah Anak: Desain menggunakan warna pastel, sudut membulat (rounded corners), dan ukuran elemen yang besar agar mudah ditekan atau ditarik oleh jari anak-anak.
+
+-Mekanisme Drag-and-Drop: Kontrol yang sangat mudah dipahami hanya dengan menggeser blok ke papan permainan.
+
+-Sistem Skor: Memberikan rasa pencapaian kepada anak melalui skor yang terus bertambah setiap kali berhasil menghancurkan baris atau kolom.
+
+-Responsif & Mobile Friendly: Game dapat dimainkan dengan lancar di komputer, tablet (iPad/Android), maupun ponsel pintar.
+
+-Efek Visual Interaktif: Animasi "pop" saat blok hancur memberikan umpan balik visual yang memuaskan bagi pemain.
+
+## 🚀 Cara Memainkan
+
+1. Tarik Blok: Pilih salah satu dari tiga blok yang tersedia di bagian bawah layar.
+
+2. Susun di Papan: Letakkan blok tersebut di area kosong pada papan 8x8.
+
+3. Hancurkan Baris/Kolom: Isi satu baris horizontal atau kolom vertikal secara penuh untuk menghancurkan blok dan mendapatkan poin.
+
+4. Lanjutkan Permainan: Teruslah menyusun blok hingga tidak ada ruang lagi yang tersisa di papan.
+
+## 🛠️ Teknologi yang Digunakan
+
+HTML5: Struktur dasar permainan.
+
+CSS3: Styling dengan sistem Grid dan Flexbox untuk tata letak yang responsif.
+
+JavaScript (ES6+): Logika permainan, sistem drag-and-drop, dan perhitungan skor tanpa bantuan library eksternal.
+
+```
+📁 Struktur Proyek
+
 block-blast-ceria/
-├── index.html          (File utama: ganti nama block_blast.html menjadi index.html)
-├── README.md           (Dokumentasi proyek)
-├── LICENSE             (Lisensi, contoh: MIT)
-└── assets/             (Opsional: simpan ikon atau gambar jika nanti ada tambahan)
-    └── icons/
+├── index.html      # Berisi kode HTML, CSS, dan JavaScript (Single File App)
+├── README.md       # Dokumentasi proyek (file ini)
+└── LICENSE         # File Lisensi MIT
+````
+📦 Instalasi dan Penggunaan
 
+Jika Anda ingin menjalankan game ini secara lokal di komputer Anda:
 
-1. File Utama (index.html)
-Ubah nama file block_blast.html dari Canvas menjadi index.html. Hal ini sangat penting agar fitur GitHub Pages bisa mengenali file tersebut sebagai halaman utama saat kamu ingin menghosting game ini secara gratis.
-2. File README.md
-Salin konten di bawah ini ke dalam file bernama README.md. File ini akan muncul sebagai deskripsi utama di halaman repositori kamu.
-🧩 Block Blast Ceria
-Block Blast Ceria adalah game puzzle blok yang dirancang khusus untuk anak-anak. Menggunakan estetika warna pastel yang lembut, kontrol drag-and-drop yang intuitif, dan mekanisme permainan yang menyenangkan untuk melatih logika dasar.
-✨ Fitur Utama
-Antarmuka Ramah Anak: Sudut membulat, warna cerah namun lembut, dan teks yang mudah dibaca.
-Mekanisme Block Blast: Hancurkan baris atau kolom untuk mendapatkan skor.
-Mobile Friendly: Dioptimalkan untuk layar sentuh (tablet dan ponsel pintar).
-Efek Visual: Animasi "pop" yang memuaskan saat blok berhasil dihancurkan.
-🚀 Cara Menjalankan
-Clone repositori ini:
+Salin repositori ini:
+```bash
 git clone [https://github.com/username-kamu/block-blast-ceria.git](https://github.com/username-kamu/block-blast-ceria.git)
 
+Masuk ke direktori proyek:
 
-Buka file index.html di browser pilihan kamu.
-🛠️ Teknologi yang Digunakan
-HTML5 & CSS3
-JavaScript (Vanilla)
-
-Langkah-langkah Unggah ke GitHub:
-Buat repositori baru di GitHub dengan nama block-blast-ceria.
-Gunakan perintah berikut di terminal kamu:
-git init
-git add .
-git commit -m "Initial commit: Game Block Blast Ceria"
-git branch -M main
-git remote add origin [https://github.com/username-kamu/block-blast-ceria.git](https://github.com/username-kamu/block-blast-ceria.git)
-git push -u origin main
-
-
+cd block-blast-ceria
+```
+Buka file index.html menggunakan browser favorit Anda (Chrome, Edge, Firefox, dll).
